@@ -8,7 +8,7 @@ AppManager::AppManager(const Params& params) : params_(params) {}
 
 void AppManager::run() {
     Console::init();
-    boardWidth_  = Console::getWidth();
+    boardWidth_ = Console::getWidth();
     boardHeight_ = Console::getHeight();
 
     planSpawnWindow(Console::currentTimeMs());
@@ -16,17 +16,19 @@ void AppManager::run() {
     while (!Console::escPressed()) {
         long long now = Console::currentTimeMs();
 
-        // Прошла секунда - планируем появление линий на следующую
         if (now - windowStartMs_ >= WINDOW_MS) {
             planSpawnWindow(windowStartMs_ + WINDOW_MS);
         }
 
         spawnDueLines(now);
         updateLines(now);
+        updateExplosions(now);
         removeFinishedLines();
+        removeFinishedExplosions();
         Console::sleepMs(1);
     }
 
+    explosions_.clear();
     lines_.clear();
     Console::shutdown();
 }
@@ -47,14 +49,22 @@ void AppManager::spawnDueLines(long long currentTimeMs) {
            spawnTimes_[nextSpawnIndex_] <= currentTimeMs) {
         lines_.push_back(std::make_unique<Line>(
             params_.length, params_.speed, boardWidth_, boardHeight_,
-            params_.epilepsy, spawnTimes_[nextSpawnIndex_]));
+            params_.epilepsy, params_.explosionProbability,
+            params_.minExplosionRadius, params_.maxExplosionRadius,
+            spawnTimes_[nextSpawnIndex_]));
         ++nextSpawnIndex_;
     }
 }
 
 void AppManager::updateLines(long long currentTimeMs) {
     for (auto& line : lines_) {
-        line->update(currentTimeMs);
+        line->update(currentTimeMs, explosions_);
+    }
+}
+
+void AppManager::updateExplosions(long long currentTimeMs) {
+    for (auto& explosion : explosions_) {
+        explosion->update(currentTimeMs);
     }
 }
 
@@ -63,4 +73,13 @@ void AppManager::removeFinishedLines() {
         std::remove_if(lines_.begin(), lines_.end(),
                        [](const std::unique_ptr<Line>& line) { return line->isFinished(); }),
         lines_.end());
+}
+
+void AppManager::removeFinishedExplosions() {
+    explosions_.erase(
+        std::remove_if(explosions_.begin(), explosions_.end(),
+                       [](const std::unique_ptr<Explosion>& explosion) {
+                           return explosion->isFinished();
+                       }),
+        explosions_.end());
 }

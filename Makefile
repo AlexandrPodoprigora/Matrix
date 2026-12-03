@@ -4,7 +4,7 @@ CXXFLAGS = -std=c++17 -Wall -Wextra -O2
 LDFLAGS  = -static
 TARGET   = matrix.exe
 
-SRCS     = src/main.cpp src/console.cpp src/app_manager.cpp src/line.cpp
+SRCS     = src/main.cpp src/console.cpp src/app_manager.cpp src/line.cpp src/explosion.cpp
 OBJS     = $(SRCS:.cpp=.o)
 
 all: $(TARGET)
