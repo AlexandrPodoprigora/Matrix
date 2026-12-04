@@ -7,8 +7,7 @@ Line::Line(int length, int speed, int boardWidth, int boardHeight,
            bool epilepsy, long long startTimeMs)
     : length_(length), boardWidth_(boardWidth), boardHeight_(boardHeight),
       step_(0), wholeLength_(0), finished_(false),
-      stepIntervalMs_(1000 / speed), nextStepTimeMs_(startTimeMs),
-      body_(length) {
+      stepIntervalMs_(1000 / speed), nextStepTimeMs_(startTimeMs) {
     colorCode_ = epilepsy ? Console::randomBrightColor() : Console::Green;
 
     // Линия движется по горизонтали: ось движения - ширина экрана,
@@ -19,9 +18,9 @@ Line::Line(int length, int speed, int boardWidth, int boardHeight,
 }
 
 Line::~Line() {
-    for (auto& symbol : body_) {
-        if (symbol) symbol->erase();
-    }
+    body_.forEach([](const std::unique_ptr<Symbol>& symbol) {
+        symbol->erase();
+    });
 }
 
 bool Line::isFinished() const { return finished_; }
@@ -35,19 +34,18 @@ void Line::update(long long currentTimeMs) {
 }
 
 void Line::advanceOneStep() {
-    int slot = step_ % length_;
-
-    if (body_[slot]) {
-        body_[slot]->erase();
-        body_[slot].reset();
+    // Первый символ стирается через length_ шагов после появления.
+    if (step_ >= length_ && body_.size() > 0) {
+        body_.front()->erase();
+        body_.removeAt(0);
     }
 
     int headPosition = headPositionAt(wholeLength_);
     if (headPosition >= 0 && headPosition < axisExtent_) {
         int x, y;
         coordsFor(headPosition, step_, x, y);
-        body_[slot] = std::make_unique<Symbol>(x, y, randomGlyph(), colorCode_);
-        body_[slot]->draw();
+        body_.pushBack(std::make_unique<Symbol>(x, y, randomGlyph(), colorCode_));
+        body_.back()->draw();
     }
 
     ++step_;

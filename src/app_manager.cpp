@@ -37,15 +37,17 @@ void AppManager::planSpawnWindow(long long windowStartMs) {
     spawnTimes_.clear();
 
     for (int i = 0; i < params_.frequency; ++i) {
-        spawnTimes_.push_back(windowStartMs + std::rand() % WINDOW_MS);
+        spawnTimes_.pushBack(windowStartMs + std::rand() % WINDOW_MS);
     }
-    std::sort(spawnTimes_.begin(), spawnTimes_.end());
+    if (spawnTimes_.size() > 1) {
+        std::sort(spawnTimes_.begin(), spawnTimes_.end());
+    }
 }
 
 void AppManager::spawnDueLines(long long currentTimeMs) {
     while (nextSpawnIndex_ < spawnTimes_.size() &&
            spawnTimes_[nextSpawnIndex_] <= currentTimeMs) {
-        lines_.push_back(std::make_unique<Line>(
+        lines_.pushBack(std::make_unique<Line>(
             params_.length, params_.speed, boardWidth_, boardHeight_,
             params_.epilepsy, spawnTimes_[nextSpawnIndex_]));
         ++nextSpawnIndex_;
@@ -53,14 +55,13 @@ void AppManager::spawnDueLines(long long currentTimeMs) {
 }
 
 void AppManager::updateLines(long long currentTimeMs) {
-    for (auto& line : lines_) {
+    lines_.forEach([currentTimeMs](const std::unique_ptr<Line>& line) {
         line->update(currentTimeMs);
-    }
+    });
 }
 
 void AppManager::removeFinishedLines() {
-    lines_.erase(
-        std::remove_if(lines_.begin(), lines_.end(),
-                       [](const std::unique_ptr<Line>& line) { return line->isFinished(); }),
-        lines_.end());
+    lines_.removeIf([](const std::unique_ptr<Line>& line) {
+        return line->isFinished();
+    });
 }

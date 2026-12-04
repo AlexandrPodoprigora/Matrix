@@ -2,7 +2,8 @@
 #define LINE_H
 
 #include <memory>
-#include <vector>
+
+#include "linked_list.h"
 
 /* Символ: хранит позицию, значение и цвет, умеет рисоваться и стираться. */
 class Symbol {
@@ -48,7 +49,7 @@ private:
     int       colorCode_;
     long long stepIntervalMs_;
     long long nextStepTimeMs_;
-    std::vector<std::unique_ptr<Symbol>> body_;
+    LinkedList<std::unique_ptr<Symbol>> body_;
 
     // Один шаг: рисует новую голову и стирает хвост
     void advanceOneStep();

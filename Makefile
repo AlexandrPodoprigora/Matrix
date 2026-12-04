@@ -6,13 +6,14 @@ TARGET   = matrix.exe
 
 SRCS     = src/main.cpp src/console.cpp src/app_manager.cpp src/line.cpp
 OBJS     = $(SRCS:.cpp=.o)
+HEADERS  = $(wildcard src/*.h)
 
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
 	$(CXX) $(CXXFLAGS) -o $(TARGET) $(OBJS) $(LDFLAGS)
 
-%.o: %.cpp
+%.o: %.cpp $(HEADERS)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:

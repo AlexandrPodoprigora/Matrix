@@ -3,9 +3,10 @@
 
 #include <cstddef>
 #include <memory>
-#include <vector>
 
+#include "array_list.h"
 #include "line.h"
+#include "linked_list.h"
 
 // Параметры запуска программы
 struct Params {
@@ -31,12 +32,12 @@ private:
     int    boardWidth_  = 0;
     int    boardHeight_ = 0;
 
-    std::vector<std::unique_ptr<Line>> lines_;
+    LinkedList<std::unique_ptr<Line>> lines_;
 
     // Абсолютные моменты (мс) появления линий в текущей секунде, по возрастанию
-    std::vector<long long> spawnTimes_;
-    std::size_t            nextSpawnIndex_ = 0;
-    long long              windowStartMs_  = 0;
+    ArrayList<long long> spawnTimes_;
+    std::size_t          nextSpawnIndex_ = 0;
+    long long            windowStartMs_  = 0;
 
     // Генерирует frequency случайных моментов появления внутри секунды
     void planSpawnWindow(long long windowStartMs);
